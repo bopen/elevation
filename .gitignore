@@ -1,5 +1,6 @@
 # project specific
 *.aux.xml
+*.tif
 
 # generated
 version.py
