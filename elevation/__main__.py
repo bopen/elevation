@@ -179,6 +179,15 @@ def seed(
     show_default=False,
     show_envvar=True,
 )
+@click.option(
+    "--overviews/--no-overviews",
+    default=False,
+    help=(
+        "Add the overviews to the Cloud Optimized GeoTIFF, averaging the "
+        "elevations of the pixels they cover."
+    ),
+    show_envvar=True,
+)
 @max_download_tiles_option
 @click.pass_obj
 def clip(
@@ -188,6 +197,7 @@ def clip(
     margin: str,
     reference: Path | None,
     gdal_options: str | None,
+    overviews: bool,
     max_download_tiles: int,
 ) -> None:
     """Clip the DEM to given bounds."""
@@ -204,6 +214,7 @@ def clip(
         output=output,
         margin=margin,
         gdal_options=gdal_options,
+        overviews=overviews,
         max_download_tiles=max_download_tiles,
         **obj,
     )

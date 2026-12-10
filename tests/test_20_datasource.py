@@ -442,6 +442,34 @@ def test_clip_gdal_options(mocker: MockerFixture, tmp_path: Path) -> None:
     )
 
 
+def test_clip_overviews(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    # a 1024x1024 MAPZEN tile already in the cache, so the real GDAL tools run offline
+    tile = root / "MAPZEN" / "cache" / "N41" / "N41E012.tif"
+    spatial.call_gdal_translate(
+        str(Path(__file__).parent / "data" / "reference.tif"),
+        tile,
+        options="-q -ot Int16 -outsize 1024 1024 -a_srs EPSG:4326 -a_ullr 12 42 13 41",
+    )
+    bounds = (12.1, 41.1, 12.9, 41.9)
+    output = tmp_path / "out.tif"
+
+    datasource.clip(cache_dir=root, bounds=bounds, output=output)
+
+    info = spatial.gdal_json("gdalinfo -json", str(output))
+    assert info["metadata"]["IMAGE_STRUCTURE"]["LAYOUT"] == "COG"
+    assert "overviews" not in info["bands"][0]
+
+    datasource.clip(cache_dir=root, bounds=bounds, output=output, overviews=True)
+
+    info = spatial.gdal_json("gdalinfo -json", str(output))
+    assert info["metadata"]["IMAGE_STRUCTURE"]["LAYOUT"] == "COG"
+    assert info["size"] == [820, 820]
+    assert [overview["size"] for overview in info["bands"][0]["overviews"]] == [
+        [410, 410]
+    ]
+
+
 def test_clean(tmp_path: Path) -> None:
     cache_dir = tmp_path / "root"
     root = cache_dir / "MAPZEN"

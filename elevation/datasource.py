@@ -397,6 +397,7 @@ def clip(
     *,
     cache_dir: str | Path | None = None,
     gdal_options: str | None = None,
+    overviews: bool = False,
     max_download_tiles: int = MAX_DOWNLOAD_TILES,
 ) -> None:
     """Clip the DEM to given bounds.
@@ -410,6 +411,8 @@ def clip(
         the default is the options of the product cached tiles, the best for its data,
         that write a Cloud Optimized GeoTIFF: add '-of COG' to the options given to
         keep it.
+    :param overviews: Add the overviews to the Cloud Optimized GeoTIFF, averaging
+        the elevations of the pixels they cover.
     :param max_download_tiles: Maximum number of tiles to download.
     """
     output = Path(output).resolve()
@@ -426,6 +429,10 @@ def clip(
         gdal_options = spec.get(
             "tile_gdal_options", spatial.PREDICTOR2_TILE_GDAL_OPTIONS
         )
+    if overviews:
+        # GDAL uses the first of repeated creation options, so these override the
+        # OVERVIEWS=NONE of the tile options
+        gdal_options = f"-co OVERVIEWS=AUTO -co RESAMPLING=AVERAGE {gdal_options}"
     left, bottom, right, top = bounds
     options = f"{gdal_options} -projwin {left} {top} {right} {bottom}"
     source = str(datasource_root / f"{product}.vrt")

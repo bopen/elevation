@@ -5,6 +5,8 @@
 - Write the clipped files and the cached tiles as Cloud Optimized GeoTIFFs without
   overviews, also with `elevation.DEFAULT_GDAL_OPTIONS`. Custom `gdal_options` still
   write a GeoTIFF, add `-of COG` to them for a Cloud Optimized GeoTIFF.
+- Add the `--overviews` option of `eio clip` and the `overviews` argument of
+  `elevation.clip` to add overviews, by average resampling.
 
 ## 2.1.0 (2026-11-09)
 

@@ -200,6 +200,27 @@ def test_eio_clip_max_download_tiles(mocker: MockerFixture, tmp_path: Path) -> N
     assert mock_clip.call_args.kwargs["max_download_tiles"] == 3
 
 
+def test_eio_clip_overviews(mocker: MockerFixture, tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    runner = click.testing.CliRunner()
+    mock_clip = mocker.patch("elevation.clip")
+    options = f"--cache_dir {root!s} clip --bounds 12.5 42 12.5 42"
+
+    result = runner.invoke(__main__.app, options.split())
+    assert not result.exception
+    assert mock_clip.call_args.kwargs["overviews"] is False
+
+    result = runner.invoke(__main__.app, [*options.split(), "--overviews"])
+    assert not result.exception
+    assert mock_clip.call_args.kwargs["overviews"] is True
+
+    result = runner.invoke(
+        __main__.app, options.split(), env={"EIO_CLIP_OVERVIEWS": "1"}
+    )
+    assert not result.exception
+    assert mock_clip.call_args.kwargs["overviews"] is True
+
+
 def test_eio_clean(tmp_path: Path) -> None:
     root = tmp_path / "root"
     (root / "MAPZEN" / "spool").mkdir(parents=True)
