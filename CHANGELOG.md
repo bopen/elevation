@@ -1,5 +1,11 @@
 # What's new
 
+## 2.2.0 (unreleased)
+
+- Write the clipped files and the cached tiles as Cloud Optimized GeoTIFFs without
+  overviews, also with `elevation.DEFAULT_GDAL_OPTIONS`. Custom `gdal_options` still
+  write a GeoTIFF, add `-of COG` to them for a Cloud Optimized GeoTIFF.
+
 ## 2.1.0 (2026-11-09)
 
 - Add the `GEDTM30` product for the Global Ensemble Digital Terrain Model 30m v1.2

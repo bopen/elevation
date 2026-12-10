@@ -23,10 +23,9 @@ from typing import Any, NotRequired, TypedDict
 from . import cache, spatial
 
 DEFAULT_OUTPUT = "out.tif"
-# public since 2.0.0, clip now defaults to the options of the product cached tiles
-DEFAULT_GDAL_OPTIONS = (
-    "-co TILED=YES -co COMPRESS=DEFLATE -co ZLEVEL=9 -co NUM_THREADS=ALL_CPUS"
-)
+# public since 2.0.0, clip now defaults to the options of the product cached tiles,
+# since 2.2.0 they write a Cloud Optimized GeoTIFF like them
+DEFAULT_GDAL_OPTIONS = "-of COG -co OVERVIEWS=NONE -co COMPRESS=DEFLATE -co LEVEL=9 -co NUM_THREADS=ALL_CPUS"
 MARGIN = "0"
 MAX_DOWNLOAD_TILES = 25
 
@@ -408,7 +407,9 @@ def clip(
     :param product: DEM product choice.
     :param cache_dir: Root of the DEM cache folder.
     :param gdal_options: GDAL creation options of the output file, e.g. '-co COMPRESS=LZW',
-        the default is the options of the product cached tiles, the best for its data.
+        the default is the options of the product cached tiles, the best for its data,
+        that write a Cloud Optimized GeoTIFF: add '-of COG' to the options given to
+        keep it.
     :param max_download_tiles: Maximum number of tiles to download.
     """
     output = Path(output).resolve()
@@ -420,7 +421,7 @@ def clip(
         max_download_tiles=max_download_tiles,
     )
     if gdal_options is None:
-        # the cached tiles options, -q included
+        # the cached tiles options
         spec = PRODUCTS_SPECS[product]
         gdal_options = spec.get(
             "tile_gdal_options", spatial.PREDICTOR2_TILE_GDAL_OPTIONS

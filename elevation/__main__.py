@@ -173,7 +173,8 @@ def seed(
     help=(
         "GDAL creation options of the output file, e.g. '-co COMPRESS=LZW'. "
         "The default is the options of the product cached tiles: DEFLATE "
-        "compression with the predictor that suits the product."
+        "compression with the predictor that suits the product, writing a Cloud "
+        "Optimized GeoTIFF: add '-of COG' to the options given to keep it."
     ),
     show_default=False,
     show_envvar=True,
